@@ -603,6 +603,66 @@ define_class!(
     }
 );
 
+/// The file macOS reads when the user logs in.
+fn login_item() -> PathBuf {
+    PathBuf::from(std::env::var_os("HOME").unwrap())
+        .join("Library/LaunchAgents/local.clipbridge.mac.plist")
+}
+
+/// What that file says. From inside an app it opens the app hidden, the way Finder would start it,
+/// so macOS applies the app's own permissions. A bare program is simply run.
+fn login_plist(exe: &std::path::Path) -> String {
+    let app = exe
+        .ancestors()
+        .nth(3)
+        .filter(|dir| dir.extension().is_some_and(|ext| ext == "app"));
+    let command = match app {
+        Some(app) => vec![
+            "/usr/bin/open".into(),
+            "-g".into(),
+            "-j".into(),
+            app.display().to_string(),
+        ],
+        None => vec![exe.display().to_string()],
+    };
+    let lines: String = command
+        .iter()
+        .map(|part| {
+            let safe = part
+                .replace('&', "&amp;")
+                .replace('<', "&lt;")
+                .replace('>', "&gt;");
+            format!("\t\t<string>{safe}</string>\n")
+        })
+        .collect();
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>local.clipbridge.mac</string>
+	<key>ProgramArguments</key>
+	<array>
+{lines}	</array>
+	<key>RunAtLoad</key><true/>
+</dict>
+</plist>
+"#
+    )
+}
+
+/// Takes effect the next time the user logs in.
+fn set_login(on: bool) -> std::io::Result<()> {
+    let file = login_item();
+    if !on {
+        return fs::remove_file(file);
+    }
+    if let Some(folder) = file.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    fs::write(file, login_plist(&std::env::current_exe()?))
+}
+
 /// For windows that float at the screen edge: above menus and the Dock, on every desktop, over
 /// full-screen apps, and still there while ClipBridge itself is hidden.
 fn overlay(window: &NSWindow) {
@@ -903,6 +963,15 @@ define_class!(
         fn show_copied(&self, _sender: Option<&AnyObject>) {
             SHOW_CARDS.store(true, Relaxed);
         }
+        #[unsafe(method(toggleLogin:))]
+        fn toggle_login(&self, sender: Option<&AnyObject>) {
+            if set_login(!login_item().exists()).is_err() {
+                NSBeep();
+            }
+            if let Some(item) = sender.and_then(|s| s.downcast_ref::<NSMenuItem>()) {
+                item.setState(login_item().exists() as isize);
+            }
+        }
         #[unsafe(method(toggleSharing:))]
         fn toggle_sharing(&self, sender: Option<&AnyObject>) {
             let on = !SHARING.fetch_xor(true, Relaxed);
@@ -1077,6 +1146,13 @@ pub fn tray() -> Result<()> {
         );
         share.setTarget(Some(&delegate));
         share.setState(1);
+        let login = menu.addItemWithTitle_action_keyEquivalent(
+            ns_string!("Start at login"),
+            Some(sel!(toggleLogin:)),
+            ns_string!(""),
+        );
+        login.setTarget(Some(&delegate));
+        login.setState(login_item().exists() as isize);
         menu.addItem(&NSMenuItem::separatorItem(mtm));
         menu.addItemWithTitle_action_keyEquivalent(
             ns_string!("Quit ClipBridge"),
@@ -1152,6 +1228,33 @@ pub fn tray() -> Result<()> {
     delegate.present();
     app.run();
     Ok(())
+}
+
+#[test]
+fn the_login_item_opens_the_app_or_runs_a_bare_program() {
+    use std::path::Path;
+    let app = login_plist(Path::new(
+        "/Applications/Clip & Bridge.app/Contents/MacOS/ClipBridge",
+    ));
+    assert!(app.contains("<string>/usr/bin/open</string>"));
+    assert!(app.contains("<string>/Applications/Clip &amp; Bridge.app</string>"));
+    assert!(!app.contains("Contents/MacOS"));
+    let bare = login_plist(Path::new("/Users/me/ClipBridge/target/release/clipbridge"));
+    assert!(bare.contains("<string>/Users/me/ClipBridge/target/release/clipbridge</string>"));
+    assert!(!bare.contains("/usr/bin/open"));
+    for text in [&app, &bare] {
+        assert!(text.contains("<key>RunAtLoad</key><true/>"));
+        assert_eq!(text.matches("<array>").count(), 1);
+    }
+    // macOS's own checker has the last word on whether the file is well formed.
+    let file = std::env::temp_dir().join(format!("clipbridge-login-{}.plist", std::process::id()));
+    fs::write(&file, &app).unwrap();
+    let checked = std::process::Command::new("/usr/bin/plutil")
+        .arg("-lint")
+        .arg(&file)
+        .status();
+    let _ = fs::remove_file(&file);
+    assert!(checked.unwrap().success());
 }
 
 #[test]

@@ -59,7 +59,9 @@ ClipBridge tries the first Windows pair each time it starts. The Windows tray me
 3. On the Mac, click **Enable Shortcuts** if it is shown, and turn on ClipBridge in [System Settings → Privacy & Security → Accessibility](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac). This lets ClipBridge move the pointer and paste into the app in front. Allow local network and paste access if macOS asks.
 4. Wait for **Connected over Thunderbolt**.
 
-**Hide Window** and the Mac's red close button keep ClipBridge running. Choose **Quit ClipBridge** on either computer to stop. Both apps are started by hand for now.
+**Hide Window** and the Mac's red close button keep ClipBridge running. Choose **Quit ClipBridge** on either computer to stop.
+
+Tick **Start at login** in the ClipBridge menu on either computer and it opens by itself the next time you sign in, hidden on the Mac. On the Mac this is a file in `~/Library/LaunchAgents`, on Windows an entry under the current user's `Run` key. Unticking removes it.
 
 ## Privacy and limits
 
@@ -82,7 +84,7 @@ ClipBridge tries the first Windows pair each time it starts. The Windows tray me
 - **Easy pairing.** Today it is a script and two files copied by hand.
 - **Other hardware.** Windows looks for a USB4 network adapter by name, the Mac for Thunderbolt Bridge. There is no Wi-Fi or Ethernet option.
 - **Signed installers.** Unsigned, Windows shows a warning, and macOS forgets the Accessibility permission after every update: remove ClipBridge from the list and add it again.
-- **Basics.** Start at login, a settings window, and updates.
+- **Basics.** A settings window, and updates outside Homebrew.
 - **The other direction.** The Mac's trackpad doesn't reach Windows, and keyboards are not shared.
 - **More kinds of cards.** Only text becomes a card. Pictures and files don't yet.
 
