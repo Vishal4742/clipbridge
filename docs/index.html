@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipBridge: one mouse for your Mac and your PC</title>
+<meta name="description" content="ClipBridge joins a Mac and a Windows PC with one cable. One mouse for both screens, copied text on both, no cloud and no account.">
+<meta property="og:title" content="ClipBridge: one mouse for both laptops">
+<meta property="og:description" content="Push the pointer off one screen and it carries on on the other. Copy here, paste there. Over one cable, with no cloud.">
+<meta property="og:image" content="https://vishal4742.github.io/clipbridge/a.jpg">
+<meta property="og:url" content="https://vishal4742.github.io/clipbridge/">
+<link rel="canonical" href="https://vishal4742.github.io/clipbridge/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M6 16h20' stroke='%23F0582A' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='4' y='9' width='9' height='14' rx='2' fill='none' stroke='%23ECEBE6' stroke-width='2'/%3E%3Crect x='19' y='9' width='9' height='14' rx='2' fill='none' stroke='%23ECEBE6' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&f[]=cabinet-grotesk@700,800&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<style>
+:root{--head:"Instrument Sans";--body:"Instrument Sans";--hw:500;--ht:-.03em;--ink:#ECEBE6;--mute:#9B9B9B;--dim:#6B6D76;--line:#272727;--panel:#181818;--accent:#F0582A;--paper:#F7F6F2;--blue:#1E3FAE;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html{scroll-padding-top:96px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#000;color:var(--ink);font:400 18px/28px var(--body),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2,.rows h3,summary{font-family:var(--head),var(--body),system-ui,sans-serif}
+h1,h2{font-weight:var(--hw);letter-spacing:var(--ht);text-wrap:balance}
+p{text-wrap:pretty}
+em{font:italic 400 1.06em/1 "Instrument Serif",serif;letter-spacing:-.01em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:16px;top:-64px;background:var(--ink);color:#000;padding:8px 12px;border-radius:8px;z-index:20;transition:transform .3s var(--ease)}
+.skip:focus{transform:translateY(80px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* type designs: press 1 to 5, or use the switch at the bottom left */
+html[data-type="clash"]{--head:"Clash Display";--body:"Satoshi";--hw:600;--ht:-.015em}
+html[data-type="serif"]{--head:"Instrument Serif";--hw:400;--ht:-.02em}
+html[data-type="serif"] .copy h1{font-size:72px}
+html[data-type="serif"] .line h2,html[data-type="serif"] .end h2{font-size:60px}
+html[data-type="serif"] .two h2,html[data-type="serif"] .paper h2{font-size:48px;line-height:1}
+html[data-type="serif"] .rows h3{font-size:30px;line-height:36px;letter-spacing:-.01em}
+html[data-type="cabinet"]{--head:"Cabinet Grotesk";--body:"General Sans";--hw:800;--ht:-.035em}
+html[data-type="cabinet"] .rows h3{font-weight:700}
+html[data-type="mono"]{--head:"Geist Mono";--body:"Geist";--hw:500;--ht:-.07em}
+html[data-type="mono"] .copy h1{font-size:48px}
+html[data-type="mono"] .line h2{font-size:36px;line-height:40px}
+html[data-type="mono"] .end h2{font-size:48px}
+html[data-type="mono"] .rows h3{letter-spacing:-.05em}
+.types{position:fixed;left:16px;bottom:16px;z-index:10;display:none;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(24,24,24,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);font:500 12px/16px "Instrument Sans",system-ui,sans-serif}
+.types span{color:var(--mute);padding:0 4px 0 8px}
+.types button{font:inherit;color:var(--mute);background:none;border:0;border-radius:999px;padding:4px 8px;cursor:pointer;transition:color .3s var(--ease),background .3s var(--ease)}
+.types button:hover{color:var(--ink)}
+.types button[aria-pressed="true"]{color:#000;background:var(--ink)}
+html.review .types{display:flex}
+@media (max-width:640px){.types span{display:none}}
+
+/* navigation: a small bar that floats off the top edge */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:24px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(24,24,24,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);font-size:14px;line-height:20px;white-space:nowrap}
+nav b{font-weight:600;letter-spacing:-.01em}
+nav a{text-decoration:none;color:var(--mute);transition:color .3s var(--ease)}
+nav a:hover{color:var(--ink)}
+nav .get{color:#000;background:var(--ink);padding:4px 12px;border-radius:999px;font-weight:600}
+nav .get:hover{color:#000;background:#fff}
+@media (max-width:640px){nav .opt{display:none}nav{gap:16px}}
+
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:16px;line-height:24px;padding:8px 16px;border-radius:999px;background:var(--accent);color:#000;transition:transform .3s var(--ease),background .3s var(--ease)}
+.btn:hover{background:#ff6b3d;transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.cmd{display:inline-flex;align-items:center;gap:12px;max-width:100%;font-size:12px;line-height:16px;color:var(--ink);background:rgba(24,24,24,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 8px 8px 12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.cmd code{font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd button{font:500 12px/16px "Instrument Sans",sans-serif;color:var(--ink);background:#272727;border:0;border-radius:4px;padding:4px 8px;cursor:pointer;transition:background .3s var(--ease)}
+.cmd button:hover{background:#313131}
+.cmd button:active{transform:scale(.98)}
+
+/* hero: the photo is the stage, and the demo runs inside its two screens */
+.hero{position:relative;min-height:max(100svh,880px);overflow:hidden;isolation:isolate}
+.stage{position:absolute;left:50%;bottom:0;width:max(100vw,128svh);aspect-ratio:2752/1536;transform:translate(-50%,12%);z-index:-1}
+.stage>img,.stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(transparent,#000 20%);mask-image:linear-gradient(transparent,#000 20%)}
+.copy{position:relative;margin-left:max(24px,50vw);padding:112px 24px 0 0}
+.copy h1{font-size:60px;line-height:1;max-width:680px;background:linear-gradient(90deg,#fff,#9B9B9B);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
+.copy h1 em{-webkit-text-fill-color:#fff}
+.copy p{margin-top:16px;color:#c9c8c3;max-width:560px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:24px}
+.proof{margin-top:16px;font-size:12px;line-height:16px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
+.proof b{color:var(--ink);font-weight:500}
+@media (min-width:1700px){.copy h1{font-size:72px}.copy{padding-top:128px}}
+@media (max-width:1400px) and (min-width:1001px){.copy h1{font-size:48px}}
+@media (max-width:1000px){
+  .hero{min-height:0;padding-bottom:64vw}
+  .stage{width:150vw;transform:translate(-50%,10%)}
+  .copy{margin-left:0;padding:104px 24px 0;max-width:none}
+  .copy h1{font-size:48px}
+}
+
+/* the two screens, placed as fractions of the photo */
+.scr{position:absolute;container-type:inline-size;isolation:isolate;overflow:hidden;background:#0a0c13;border-radius:.4%;font-family:"Instrument Sans",sans-serif}
+.scr.mac{left:16.55%;top:44.1%;width:25.7%;height:29.7%}
+.scr.win{left:56.05%;top:43.7%;width:25.85%;height:25.3%}
+.scr *{position:absolute}
+.bar{left:0;right:0;height:7cqw;background:rgba(255,255,255,.05);font-size:3cqw;line-height:7cqw;color:#8d8f98;padding-left:3cqw}
+.mac .bar{top:0}.win .bar{bottom:0}
+.note{left:7cqw;top:14cqw;width:60cqw;font-size:3.6cqw;line-height:5.6cqw;color:#d8d7d2}
+.note small{position:static;display:block;font-size:2.6cqw;color:#6f717a;letter-spacing:.02em}
+.note span{position:relative;display:inline-block}
+.sel{inset:0 auto 0 0;width:100%;background:#2b5cff;opacity:.55;transform-origin:left;transform:scaleX(0);animation:sel 11s var(--ease) infinite}
+.pasted{position:relative!important;display:inline-block;opacity:0;animation:pasted 11s var(--ease) infinite}
+.caret{position:relative!important;display:inline-block;width:.4cqw;height:4.2cqw;background:#d8d7d2;vertical-align:-.6cqw;margin-left:.6cqw;animation:blink 1.1s steps(1) infinite}
+.card{right:2.4cqw;top:11cqw;width:44cqw;padding:2.6cqw 3cqw 3cqw;border-radius:2.6cqw;background:rgba(31,31,31,.97);box-shadow:0 2cqw 6cqw rgba(0,0,0,.6);transform:translateX(120%);opacity:0;animation:card 11s var(--ease) infinite}
+.card i,.card u{position:static;display:block;font-style:normal;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card i{font-size:2.5cqw;line-height:3.6cqw;color:#8d8f98}
+.card u{font-size:3.4cqw;line-height:4.8cqw;color:#fff;margin-top:.6cqw}
+.ptr{width:4.6cqw;height:6cqw;left:0;top:0;opacity:0;filter:drop-shadow(0 .4cqw .8cqw rgba(0,0,0,.7))}
+.win .ptr{animation:pwin 11s var(--ease) infinite}
+.mac .ptr{animation:pmac 11s var(--ease) infinite}
+.glow{position:absolute;left:41%;top:72%;width:16%;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,60,.5),rgba(255,150,60,0));mix-blend-mode:screen;opacity:0;animation:glow 11s var(--ease) infinite;pointer-events:none}
+@keyframes sel{0%,6%{transform:scaleX(0)}16%,24%{transform:scaleX(1);opacity:.55}28%,100%{transform:scaleX(1);opacity:0}}
+@keyframes card{0%,22%{transform:translateX(120%);opacity:0}28%,58%{transform:none;opacity:1}60%{transform:scale(.97);opacity:1}64%,100%{transform:translateX(0) scale(.97);opacity:0}}
+@keyframes pwin{0%{transform:translate(20cqw,26cqw);opacity:0}4%{opacity:1}6%{transform:translate(8cqw,22cqw);opacity:1}16%,26%{transform:translate(50cqw,22cqw);opacity:1}38%{transform:translate(-2cqw,24cqw);opacity:1}39%,100%{transform:translate(-6cqw,24cqw);opacity:0}}
+@keyframes pmac{0%,38%{transform:translate(104cqw,26cqw);opacity:0}39%{transform:translate(98cqw,26cqw);opacity:1}54%,60%{transform:translate(72cqw,19cqw);opacity:1}72%,92%{transform:translate(40cqw,30cqw);opacity:1}96%,100%{transform:translate(40cqw,30cqw);opacity:0}}
+@keyframes pasted{0%,61%{opacity:0}65%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes glow{0%,22%{opacity:0}27%{opacity:1}33%{opacity:.15}38%{opacity:1}46%,58%{opacity:.15}61%{opacity:.9}70%,100%{opacity:0}}
+@keyframes blink{50%{opacity:0}}
+.hero.paused .scr *,.hero.paused .glow{animation-play-state:paused}
+
+section{padding:96px 24px}
+.wrap{max-width:1160px;margin:0 auto}
+.rise{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rise.in{opacity:1;transform:none}
+
+/* tagline: words switch on one by one */
+.line{position:relative;overflow:hidden;isolation:isolate;padding:128px 24px}
+.line img{position:absolute;right:0;top:0;width:min(100%,1240px);height:100%;object-fit:cover;object-position:62% 50%;z-index:-1;-webkit-mask-image:radial-gradient(ellipse 62% 74% at 66% 50%,#000 38%,transparent 100%);mask-image:radial-gradient(ellipse 62% 74% at 66% 50%,#000 38%,transparent 100%)}
+.line h2{font-size:48px;line-height:1;max-width:680px}
+.line h2 span{opacity:.28;transition:opacity .5s var(--ease)}
+.line h2 span.on{opacity:1}
+@media (max-width:1000px){.line h2{font-size:36px;line-height:40px}.line img{opacity:.5}}
+
+.two{display:grid;grid-template-columns:5fr 7fr;gap:64px}
+.two h2{font-size:36px;line-height:40px;position:sticky;top:112px;align-self:start}
+.rows{display:grid;gap:40px}
+.rows h3{font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.02em}
+.rows p{color:var(--mute);margin-top:8px;max-width:560px}
+.rows .mono{font-size:14px;line-height:20px;color:var(--ink)}
+@media (max-width:1000px){.two{grid-template-columns:1fr;gap:32px}.two h2{position:static;font-size:30px;line-height:36px}}
+
+/* how it works: one sheet of paper in the dark */
+.paper{background:#FBEBD2;color:#14151A;border-radius:24px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.paper img{width:100%;height:auto;display:block;-webkit-mask-image:radial-gradient(ellipse 58% 62% at 56% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 56% 50%,#000 62%,transparent 100%)}
+.paper h2{font-size:36px;line-height:40px}
+.paper ol{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:24px;counter-reset:s}
+.paper li{display:grid;grid-template-columns:32px 1fr;gap:16px;counter-increment:s}
+.paper li::before{content:counter(s);font:500 14px/28px "Geist Mono",monospace;color:var(--blue)}
+.paper li b{font-weight:600;display:block}
+.paper li span{color:#5a5343}
+@media (max-width:1000px){.paper{grid-template-columns:1fr;padding:24px;gap:24px}}
+
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:500;font-size:20px;line-height:28px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mute);transition:transform .5s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);margin-top:8px;max-width:680px}
+
+.end{text-align:left}
+.end h2{font-size:60px;line-height:1;max-width:680px;background:linear-gradient(90deg,#fff,#9B9B9B);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
+.end h2 em{-webkit-text-fill-color:#fff}
+@media (max-width:1000px){.end h2{font-size:36px;line-height:40px}}
+footer{padding:32px 24px 48px;color:var(--dim);font-size:14px;line-height:20px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;border-top:1px solid var(--line);padding-top:24px}
+footer a{color:var(--mute);text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .scr *,.glow{animation:none!important}
+  .card{transform:none;opacity:1}.pasted{opacity:1}.sel{transform:scaleX(1);opacity:.4}
+  .rise{transform:none;transition:opacity .4s}
+  .line h2 span{opacity:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="types" role="group" aria-label="Type design, for review only">
+  <span>Type</span>
+  <button type="button" data-type="">1 Instrument</button>
+  <button type="button" data-type="clash">2 Clash</button>
+  <button type="button" data-type="serif">3 Serif</button>
+  <button type="button" data-type="cabinet">4 Cabinet</button>
+  <button type="button" data-type="mono">5 Mono</button>
+</div>
+<nav aria-label="Main">
+  <b>ClipBridge</b>
+  <a class="opt" href="#how">How it works</a>
+  <a class="opt" href="#questions">Questions</a>
+  <a class="get" href="https://github.com/Vishal4742/clipbridge/releases">Download</a>
+</nav>
+
+<main id="main">
+<header class="hero" id="top">
+  <div class="stage" aria-hidden="true">
+    <video id="desk" poster="a.jpg" src="a-loop.mp4" autoplay muted loop playsinline preload="auto" width="1920" height="1072"></video>
+    <div class="glow"></div>
+    <div class="scr mac">
+      <div class="bar">Notes</div>
+      <div class="note"><small>Tonight</small>Demo at 8:20.<br><span class="pasted">Bring the Thunderbolt cable</span><span class="caret"></span></div>
+      <div class="card"><i>From Windows · click to paste</i><u>Bring the Thunderbolt cable</u></div>
+      <svg class="ptr" viewBox="0 0 23 30"><path d="M2 2v22l6-5 4 9 4-2-4-9h8z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="scr win">
+      <div class="note"><small>Chat</small>Aniket: <span>Bring the Thunderbolt cable<b class="sel"></b></span></div>
+      <div class="bar">Windows</div>
+      <svg class="ptr" viewBox="0 0 23 30"><path d="M2 2v22l6-5 4 9 4-2-4-9h8z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div class="copy">
+    <h1>One mouse for <em>both</em> laptops.</h1>
+    <p>ClipBridge joins a Mac and a Windows PC with one cable. Push the pointer off one screen and it carries on on the other. Copy here, paste there. No cloud and no account.</p>
+    <div class="act">
+      <a class="btn" href="https://github.com/Vishal4742/clipbridge">Get ClipBridge on GitHub</a>
+      <span class="cmd mono"><code id="brew">brew install --cask vishal4742/clipbridge/clipbridge</code><button type="button" data-copy="brew">Copy</button></span>
+    </div>
+    <div class="proof mono"><span><b>24 MB</b> of memory on the Mac</span><span><b>15 MB</b> on Windows</span><span><b>1 ms</b> across the cable</span></div>
+  </div>
+</header>
+
+<section class="line" aria-label="What it is">
+  <img src="c.jpg" alt="A braided cable glowing between the edges of two laptops" loading="lazy" width="2000" height="1116">
+  <div class="wrap"><h2 id="tagline">Two laptops on your desk. One mouse, one clipboard, and a single cable between them.</h2></div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <h2 class="rise">What changes on your desk</h2>
+    <div class="rows">
+      <div class="rise"><h3>The pointer keeps going</h3><p>Push it past the edge of the Windows screen and it is on the Mac. Clicks, drags, the side buttons and scrolling come with it. Pull the cable and the mouse goes home by itself.</p></div>
+      <div class="rise"><h3>Copy here, paste there</h3><p>Text you copy on one laptop shows up as a card at the edge of the other screen. One click pastes it into the app you are in. Your own clipboard is left exactly as it was.</p></div>
+      <div class="rise"><h3>Drop a file on the edge</h3><p>Drag a file to the side of the screen that faces the other laptop and let go on the label. It lands in Downloads over there.</p></div>
+      <div class="rise"><h3>Nothing leaves the cable</h3><p>The two computers check each other's certificates and talk over TLS 1.3. There is no server, no account and no history on disk.</p><p class="mono">24 MB on the Mac · 15 MB on Windows · under 3 MB to download</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap paper rise">
+    <div>
+      <h2>Set up once, then forget it</h2>
+      <ol>
+        <li><div><b>Join the two laptops</b><span>One Thunderbolt or USB4 cable between them. No router and no Wi-Fi involved.</span></div></li>
+        <li><div><b>Open ClipBridge on both</b><span>Pair them once. After that they find each other whenever the cable is in.</span></div></li>
+        <li><div><b>Push the mouse past the edge</b><span>It crosses to the other screen. Tell ClipBridge which side your Mac sits on.</span></div></li>
+      </ol>
+    </div>
+    <img src="b.jpg" alt="Engraving of two laptops joined by one looping cable, with a pointer jumping from one screen to the other" loading="lazy" width="1800" height="1005">
+  </div>
+</section>
+
+<section id="questions">
+  <div class="wrap two">
+    <h2 class="rise">Fair questions</h2>
+    <div class="rise">
+      <details><summary>Will it work on my two computers today?</summary><p>Not out of the box yet. This is an early version that runs on the author's MacBook Pro and ASUS laptop. Pairing is still done by hand and the Windows side looks for a USB4 network adapter. Easy pairing and Wi-Fi are next.</p></details>
+      <details><summary>Does anything go through the internet?</summary><p>No. Everything travels over the cable between two paired computers, encrypted with TLS 1.3. There is no server and no account.</p></details>
+      <details><summary>Can it see my passwords when I copy them?</summary><p>Anything a password manager marks as private is never shared. You can also untick "Share what I copy" in the menu, for example while one screen is on a projector.</p></details>
+      <details><summary>Why does macOS warn me when I open it?</summary><p>The app is not signed with a paid Apple developer account yet, so macOS asks you to allow it under Privacy and Security. The source is public, so you can also build it yourself.</p></details>
+      <details><summary>Is the keyboard shared too?</summary><p>Not yet. The mouse crosses, and each keyboard still types on its own laptop.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. ClipBridge is open source under the MIT licence.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap rise">
+    <h2>Give both laptops <em>one</em> mouse.</h2>
+    <div class="act">
+      <a class="btn" href="https://github.com/Vishal4742/clipbridge">Get ClipBridge on GitHub</a>
+      <span class="cmd mono"><code id="brew2">brew install --cask vishal4742/clipbridge/clipbridge</code><button type="button" data-copy="brew2">Copy</button></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ClipBridge, built at the Claude Code Build Day in Bhopal.</span>
+    <span><a href="https://github.com/Vishal4742/clipbridge">GitHub</a> · <a href="https://github.com/Vishal4742/clipbridge/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/Vishal4742/clipbridge#privacy-and-limits">Privacy</a> · <a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script>
+// Type designs. Visitors get the default. Add ?review to the address (or open the file locally)
+// to show the switch and use the keys 1 to 5. ?type=clash picks one directly.
+const query=new URLSearchParams(location.search),review=query.has('review')||location.protocol==='file:';
+document.documentElement.classList.toggle('review',review);
+const kinds=[...document.querySelectorAll('.types button')];
+function setType(t){document.documentElement.dataset.type=t;kinds.forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));try{localStorage.setItem('clipbridge-type',t)}catch{}}
+kinds.forEach(b=>b.addEventListener('click',()=>setType(b.dataset.type)));
+addEventListener('keydown',e=>{const b=kinds[+e.key-1];if(review&&b&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/input|textarea/i.test(e.target.tagName))setType(b.dataset.type)});
+setType(query.get('type')??(review?(()=>{try{return localStorage.getItem('clipbridge-type')}catch{return null}})():null)??'');
+// Copy buttons say what happened, in place.
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const text=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{b.textContent='Select and copy'}
+  setTimeout(()=>b.textContent='Copy',1600);
+}));
+// The demo only runs while the hero is on screen.
+const hero=document.querySelector('.hero'),desk=document.getElementById('desk');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(calm){desk.removeAttribute('autoplay');desk.pause()}
+new IntersectionObserver(([e])=>{hero.classList.toggle('paused',!e.isIntersecting);if(!calm){e.isIntersecting?desk.play().catch(()=>{}):desk.pause()}}).observe(hero);
+// Sections rise in once.
+const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+document.querySelectorAll('.rise').forEach(el=>rise.observe(el));
+// Tagline: each word switches on as it crosses a line two thirds down the window.
+const tag=document.getElementById('tagline');
+tag.innerHTML=tag.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+const words=[...tag.children];let queued=false;
+function light(){queued=false;const mark=innerHeight*.68;const r=tag.getBoundingClientRect();
+  const done=Math.min(1,Math.max(0,(mark-r.top)/(r.height+innerHeight*.18)));
+  words.forEach((w,i)=>w.classList.toggle('on',i<Math.round(done*words.length)))}
+addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(light)}},{passive:true});light();
+</script>
+</body>
+</html>

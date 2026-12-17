@@ -2,6 +2,8 @@
 
 One mouse and one clipboard for a Mac and a Windows PC that sit side by side, joined by a Thunderbolt or USB4 cable. No cloud and no account: everything stays on the cable, encrypted.
 
+Website: https://vishal4742.github.io/clipbridge/
+
 > **Early version.** It runs on the author's MacBook Pro and ASUS TUF. Pairing is still done by hand, and the Windows side looks for a USB4 network adapter, so it won't work out of the box on other computers yet. See [What is missing](#what-is-missing).
 
 - **One mouse for both screens.** Push the Windows mouse past the edge of its screen and it carries on on the Mac.
