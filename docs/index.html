@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="serif">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,6 +37,7 @@ em{font:italic 400 1.06em/1 "Instrument Serif",serif;letter-spacing:-.01em}
 html[data-type="clash"]{--head:"Clash Display";--body:"Satoshi";--hw:600;--ht:-.015em}
 html[data-type="serif"]{--head:"Instrument Serif";--hw:400;--ht:-.02em}
 html[data-type="serif"] .copy h1{font-size:72px}
+@media (max-width:1000px){html[data-type="serif"] .copy h1{font-size:60px}html[data-type="serif"] .line h2,html[data-type="serif"] .end h2{font-size:48px;line-height:1}html[data-type="serif"] .two h2,html[data-type="serif"] .paper h2{font-size:36px;line-height:40px}}
 html[data-type="serif"] .line h2,html[data-type="serif"] .end h2{font-size:60px}
 html[data-type="serif"] .two h2,html[data-type="serif"] .paper h2{font-size:48px;line-height:1}
 html[data-type="serif"] .rows h3{font-size:30px;line-height:36px;letter-spacing:-.01em}
@@ -75,7 +76,13 @@ nav .get:hover{color:#000;background:#fff}
 
 /* hero: the photo is the stage, and the demo runs inside its two screens */
 .hero{position:relative;min-height:max(100svh,880px);overflow:hidden;isolation:isolate}
-.stage{position:absolute;left:50%;bottom:0;width:max(100vw,128svh);aspect-ratio:2752/1536;transform:translate(-50%,12%);z-index:-1}
+.stage{position:absolute;left:50%;bottom:0;width:max(100vw,128svh);aspect-ratio:2752/1536;transform:translate(-50%,calc(12% + var(--sy)));z-index:-1;will-change:transform}
+.stage{--sy:0px}
+.stage>img,.stage>video{animation:open 1.8s var(--ease) both}
+@keyframes open{from{opacity:0;transform:scale(1.05)}}
+.copy>*{animation:up .9s var(--ease) both}
+.copy>p{animation-delay:.12s}.copy>.act{animation-delay:.24s}.copy>.proof{animation-delay:.36s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
 .stage>img,.stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(transparent,#000 20%);mask-image:linear-gradient(transparent,#000 20%)}
 .copy{position:relative;margin-left:max(24px,50vw);padding:112px 24px 0 0}
 .copy h1{font-size:60px;line-height:1;max-width:680px;background:linear-gradient(90deg,#fff,#9B9B9B);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
@@ -88,7 +95,7 @@ nav .get:hover{color:#000;background:#fff}
 @media (max-width:1400px) and (min-width:1001px){.copy h1{font-size:48px}}
 @media (max-width:1000px){
   .hero{min-height:0;padding-bottom:64vw}
-  .stage{width:150vw;transform:translate(-50%,10%)}
+  .stage{width:150vw;transform:translate(-50%,calc(10% + var(--sy)))}
   .copy{margin-left:0;padding:104px 24px 0;max-width:none}
   .copy h1{font-size:48px}
 }
@@ -127,14 +134,24 @@ section{padding:96px 24px}
 .wrap{max-width:1160px;margin:0 auto}
 .rise{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .rise.in{opacity:1;transform:none}
+.rows .rise:nth-child(2){transition-delay:.08s}.rows .rise:nth-child(3){transition-delay:.16s}.rows .rise:nth-child(4){transition-delay:.24s}
+details[open] p{animation:up .5s var(--ease) both}
+/* closing section: a wire is drawn between two laptops and a pointer rides along it */
+.wire{position:relative;height:96px;margin-top:64px;max-width:680px}
+.wire::before,.wire::after{content:"";position:absolute;top:24px;width:72px;height:48px;border:2px solid #313131;border-radius:8px}
+.wire::before{left:0}.wire::after{right:0}
+.wire i{position:absolute;left:72px;right:72px;top:47px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease) .3s}
+.rise.in .wire i{transform:scaleX(1)}
+.wire b{position:absolute;left:72px;top:40px;width:16px;height:16px;border-radius:50%;background:#fff;opacity:0;animation:ride 4.5s var(--ease) 1.8s infinite}
+@keyframes ride{0%{transform:translateX(0);opacity:0}8%{opacity:1}46%{transform:translateX(calc(min(680px,100vw - 48px) - 160px));opacity:1}54%{transform:translateX(calc(min(680px,100vw - 48px) - 160px));opacity:1}92%{opacity:1}100%{transform:translateX(0);opacity:0}}
 
 /* tagline: words switch on one by one */
 .line{position:relative;overflow:hidden;isolation:isolate;padding:128px 24px}
-.line img{position:absolute;right:0;top:0;width:min(100%,1240px);height:100%;object-fit:cover;object-position:62% 50%;z-index:-1;-webkit-mask-image:radial-gradient(ellipse 62% 74% at 66% 50%,#000 38%,transparent 100%);mask-image:radial-gradient(ellipse 62% 74% at 66% 50%,#000 38%,transparent 100%)}
+.line img,.line video{position:absolute;right:0;top:0;width:min(100%,1240px);height:100%;object-fit:cover;object-position:62% 50%;z-index:-1;-webkit-mask-image:radial-gradient(ellipse 62% 74% at 66% 50%,#000 38%,transparent 100%);mask-image:radial-gradient(ellipse 62% 74% at 66% 50%,#000 38%,transparent 100%)}
 .line h2{font-size:48px;line-height:1;max-width:680px}
 .line h2 span{opacity:.28;transition:opacity .5s var(--ease)}
 .line h2 span.on{opacity:1}
-@media (max-width:1000px){.line h2{font-size:36px;line-height:40px}.line img{opacity:.5}}
+@media (max-width:1000px){.line h2{font-size:36px;line-height:40px}.line img,.line video{opacity:.5}}
 
 .two{display:grid;grid-template-columns:5fr 7fr;gap:64px}
 .two h2{font-size:36px;line-height:40px;position:sticky;top:112px;align-self:start}
@@ -147,6 +164,9 @@ section{padding:96px 24px}
 /* how it works: one sheet of paper in the dark */
 .paper{background:#FBEBD2;color:#14151A;border-radius:24px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 .paper img{width:100%;height:auto;display:block;-webkit-mask-image:radial-gradient(ellipse 58% 62% at 56% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 56% 50%,#000 62%,transparent 100%)}
+.plate{position:relative;overflow:hidden}
+.plate::after{content:"";position:absolute;inset:0;background:#FBEBD2;transition:transform 1.8s var(--ease) .25s}
+.rise.in .plate::after{transform:translateX(101%)}
 .paper h2{font-size:36px;line-height:40px}
 .paper ol{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:24px;counter-reset:s}
 .paper li{display:grid;grid-template-columns:32px 1fr;gap:16px;counter-increment:s}
@@ -174,7 +194,9 @@ footer a:hover{color:var(--ink)}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .scr *,.glow{animation:none!important}
+  .scr *,.glow,.stage>video,.stage>img,.copy>*,.wire b{animation:none!important}
+  .wire i{transform:scaleX(1);transition:none}
+  .plate::after{display:none}
   .card{transform:none;opacity:1}.pasted{opacity:1}.sel{transform:scaleX(1);opacity:.4}
   .rise{transform:none;transition:opacity .4s}
   .line h2 span{opacity:1}
@@ -185,7 +207,7 @@ footer a:hover{color:var(--ink)}
 <a class="skip" href="#main">Skip to content</a>
 <div class="types" role="group" aria-label="Type design, for review only">
   <span>Type</span>
-  <button type="button" data-type="">1 Instrument</button>
+  <button type="button" data-type="sans">1 Instrument</button>
   <button type="button" data-type="clash">2 Clash</button>
   <button type="button" data-type="serif">3 Serif</button>
   <button type="button" data-type="cabinet">4 Cabinet</button>
@@ -227,7 +249,7 @@ footer a:hover{color:var(--ink)}
 </header>
 
 <section class="line" aria-label="What it is">
-  <img src="c.jpg" alt="A braided cable glowing between the edges of two laptops" loading="lazy" width="2000" height="1116">
+  <video class="clip" poster="c.jpg" src="c-loop.mp4" autoplay muted loop playsinline preload="metadata" width="1600" height="892" aria-label="A braided cable glowing between the edges of two laptops, with dust drifting through its light"></video>
   <div class="wrap"><h2 id="tagline">Two laptops on your desk. One mouse, one clipboard, and a single cable between them.</h2></div>
 </section>
 
@@ -253,7 +275,7 @@ footer a:hover{color:var(--ink)}
         <li><div><b>Push the mouse past the edge</b><span>It crosses to the other screen. Tell ClipBridge which side your Mac sits on.</span></div></li>
       </ol>
     </div>
-    <img src="b.jpg" alt="Engraving of two laptops joined by one looping cable, with a pointer jumping from one screen to the other" loading="lazy" width="1800" height="1005">
+    <div class="plate"><img src="b.jpg" alt="Engraving of two laptops joined by one looping cable, with a pointer jumping from one screen to the other" loading="lazy" width="1800" height="1005"></div>
   </div>
 </section>
 
@@ -278,6 +300,7 @@ footer a:hover{color:var(--ink)}
       <a class="btn" href="https://github.com/Vishal4742/clipbridge">Get ClipBridge on GitHub</a>
       <span class="cmd mono"><code id="brew2">brew install --cask vishal4742/clipbridge/clipbridge</code><button type="button" data-copy="brew2">Copy</button></span>
     </div>
+    <div class="wire" aria-hidden="true"><i></i><b></b></div>
   </div>
 </section>
 </main>
@@ -298,7 +321,7 @@ const kinds=[...document.querySelectorAll('.types button')];
 function setType(t){document.documentElement.dataset.type=t;kinds.forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));try{localStorage.setItem('clipbridge-type',t)}catch{}}
 kinds.forEach(b=>b.addEventListener('click',()=>setType(b.dataset.type)));
 addEventListener('keydown',e=>{const b=kinds[+e.key-1];if(review&&b&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/input|textarea/i.test(e.target.tagName))setType(b.dataset.type)});
-setType(query.get('type')??(review?(()=>{try{return localStorage.getItem('clipbridge-type')}catch{return null}})():null)??'');
+setType(query.get('type')??(review?(()=>{try{return localStorage.getItem('clipbridge-type')}catch{return null}})():null)??'serif');
 // Copy buttons say what happened, in place.
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   const text=document.getElementById(b.dataset.copy).textContent;
@@ -314,10 +337,13 @@ new IntersectionObserver(([e])=>{hero.classList.toggle('paused',!e.isIntersectin
 const rise=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rise.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
 document.querySelectorAll('.rise').forEach(el=>rise.observe(el));
 // Tagline: each word switches on as it crosses a line two thirds down the window.
+const stage=document.querySelector('.stage');
+const clips=new IntersectionObserver(es=>es.forEach(e=>{if(calm)return;e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()}));
+document.querySelectorAll('video.clip').forEach(v=>{if(calm){v.removeAttribute('autoplay');v.pause()}clips.observe(v)});
 const tag=document.getElementById('tagline');
 tag.innerHTML=tag.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
 const words=[...tag.children];let queued=false;
-function light(){queued=false;const mark=innerHeight*.68;const r=tag.getBoundingClientRect();
+function light(){queued=false;if(!calm&&scrollY<innerHeight*1.4)stage.style.setProperty('--sy',Math.round(scrollY*.12)+'px');const mark=innerHeight*.68;const r=tag.getBoundingClientRect();
   const done=Math.min(1,Math.max(0,(mark-r.top)/(r.height+innerHeight*.18)));
   words.forEach((w,i)=>w.classList.toggle('on',i<Math.round(done*words.length)))}
 addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(light)}},{passive:true});light();
