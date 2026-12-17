@@ -24,7 +24,7 @@ html{scroll-padding-top:96px;scroll-behavior:smooth;-webkit-text-size-adjust:100
 body{margin:0;background:#000;color:var(--ink);font:400 18px/28px var(--body),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 h1,h2,h3,p{margin:0}
-h1,h2,.rows h3,summary{font-family:var(--head),var(--body),system-ui,sans-serif}
+h1,h2,.rows h3,summary,.steps b{font-family:var(--head),var(--body),system-ui,sans-serif}
 h1,h2{font-weight:var(--hw);letter-spacing:var(--ht);text-wrap:balance}
 p{text-wrap:pretty}
 em{font:italic 400 1.06em/1 "Instrument Serif",serif;letter-spacing:-.01em}
@@ -37,10 +37,11 @@ em{font:italic 400 1.06em/1 "Instrument Serif",serif;letter-spacing:-.01em}
 html[data-type="clash"]{--head:"Clash Display";--body:"Satoshi";--hw:600;--ht:-.015em}
 html[data-type="serif"]{--head:"Instrument Serif";--hw:400;--ht:-.02em}
 html[data-type="serif"] .copy h1{font-size:72px}
-@media (max-width:1000px){html[data-type="serif"] .copy h1{font-size:60px}html[data-type="serif"] .line h2,html[data-type="serif"] .end h2{font-size:48px;line-height:1}html[data-type="serif"] .two h2,html[data-type="serif"] .paper h2{font-size:36px;line-height:40px}}
+@media (max-width:1000px){html[data-type="serif"] .copy h1{font-size:60px}html[data-type="serif"] .line h2,html[data-type="serif"] .end h2{font-size:48px;line-height:1}html[data-type="serif"] .two h2,html[data-type="serif"] .steps h2{font-size:36px;line-height:40px}}
 html[data-type="serif"] .line h2,html[data-type="serif"] .end h2{font-size:60px}
-html[data-type="serif"] .two h2,html[data-type="serif"] .paper h2{font-size:48px;line-height:1}
+html[data-type="serif"] .two h2,html[data-type="serif"] .steps h2{font-size:48px;line-height:1}
 html[data-type="serif"] .rows h3{font-size:30px;line-height:36px;letter-spacing:-.01em}
+html[data-type="serif"] .steps b{font-size:24px;line-height:32px;font-weight:400}
 html[data-type="cabinet"]{--head:"Cabinet Grotesk";--body:"General Sans";--hw:800;--ht:-.035em}
 html[data-type="cabinet"] .rows h3{font-weight:700}
 html[data-type="mono"]{--head:"Geist Mono";--body:"Geist";--hw:500;--ht:-.07em}
@@ -161,19 +162,24 @@ details[open] p{animation:up .5s var(--ease) both}
 .rows .mono{font-size:14px;line-height:20px;color:var(--ink)}
 @media (max-width:1000px){.two{grid-template-columns:1fr;gap:32px}.two h2{position:static;font-size:30px;line-height:36px}}
 
-/* how it works: one sheet of paper in the dark */
-.paper{background:#FBEBD2;color:#14151A;border-radius:24px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.paper img{width:100%;height:auto;display:block;-webkit-mask-image:radial-gradient(ellipse 58% 62% at 56% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 56% 50%,#000 62%,transparent 100%)}
-.plate{position:relative;overflow:hidden}
-.plate::after{content:"";position:absolute;inset:0;background:#FBEBD2;transition:transform 1.8s var(--ease) .25s}
-.rise.in .plate::after{transform:translateX(101%)}
-.paper h2{font-size:36px;line-height:40px}
-.paper ol{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:24px;counter-reset:s}
-.paper li{display:grid;grid-template-columns:32px 1fr;gap:16px;counter-increment:s}
-.paper li::before{content:counter(s);font:500 14px/28px "Geist Mono",monospace;color:var(--blue)}
-.paper li b{font-weight:600;display:block}
-.paper li span{color:#5a5343}
-@media (max-width:1000px){.paper{grid-template-columns:1fr;padding:24px;gap:24px}}
+/* how it works: one photo frame, and the three steps switch what it shows */
+.steps{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:center}
+.frame{position:relative;aspect-ratio:4/3;border-radius:24px;overflow:hidden;background:#181818;isolation:isolate}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .9s var(--ease),transform 1.6s var(--ease)}
+.frame img.on{opacity:1;transform:none}
+.steps h2{font-size:36px;line-height:40px}
+.steps ol{margin:32px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.steps button{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:16px 0 12px;cursor:pointer;opacity:.42;transition:opacity .5s var(--ease)}
+.steps button:hover{opacity:.75}
+.steps button[aria-pressed="true"]{opacity:1}
+.steps button::before,.steps button::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--line)}
+.steps button::after{background:var(--accent);transform:scaleX(0);transform-origin:left}
+.steps button[aria-pressed="true"]::after{animation:fill 4.6s linear both}
+.steps.held button[aria-pressed="true"]::after{animation:none;transform:scaleX(1)}
+@keyframes fill{to{transform:scaleX(1)}}
+.steps b{display:block;font-weight:500;font-size:20px;line-height:28px}
+.steps span{display:block;color:var(--mute);margin-top:4px}
+@media (max-width:1000px){.steps{grid-template-columns:1fr;gap:24px}.steps h2{font-size:30px;line-height:36px}}
 
 details{border-top:1px solid var(--line);padding:16px 0}
 details:last-child{border-bottom:1px solid var(--line)}
@@ -196,7 +202,8 @@ footer a:hover{color:var(--ink)}
   html{scroll-behavior:auto}
   .scr *,.glow,.stage>video,.stage>img,.copy>*,.wire b{animation:none!important}
   .wire i{transform:scaleX(1);transition:none}
-  .plate::after{display:none}
+  .frame img{transition:opacity .4s}
+  .steps button[aria-pressed="true"]::after{animation:none;transform:scaleX(1)}
   .card{transform:none;opacity:1}.pasted{opacity:1}.sel{transform:scaleX(1);opacity:.4}
   .rise{transform:none;transition:opacity .4s}
   .line h2 span{opacity:1}
@@ -266,16 +273,20 @@ footer a:hover{color:var(--ink)}
 </section>
 
 <section id="how">
-  <div class="wrap paper rise">
+  <div class="wrap steps rise">
+    <div class="frame">
+      <img class="on" src="s1.jpg" alt="A hand plugging a glowing orange cable into the side of a silver laptop" loading="lazy" width="1600" height="1200">
+      <img src="s2.jpg" alt="Two open laptops seen from above, joined by the glowing cable" loading="lazy" width="1600" height="1200">
+      <img src="s3.jpg" alt="A hand on a mouse beside the black laptop, the silver laptop behind it" loading="lazy" width="1600" height="1200">
+    </div>
     <div>
       <h2>Set up once, then forget it</h2>
       <ol>
-        <li><div><b>Join the two laptops</b><span>One Thunderbolt or USB4 cable between them. No router and no Wi-Fi involved.</span></div></li>
-        <li><div><b>Open ClipBridge on both</b><span>Pair them once. After that they find each other whenever the cable is in.</span></div></li>
-        <li><div><b>Push the mouse past the edge</b><span>It crosses to the other screen. Tell ClipBridge which side your Mac sits on.</span></div></li>
+        <li><button type="button" aria-pressed="true"><b>Join the two laptops</b><span>One Thunderbolt or USB4 cable between them. No router and no Wi-Fi involved.</span></button></li>
+        <li><button type="button" aria-pressed="false"><b>Open ClipBridge on both</b><span>Pair them once. After that they find each other whenever the cable is in.</span></button></li>
+        <li><button type="button" aria-pressed="false"><b>Push the mouse past the edge</b><span>It crosses to the other screen. Tell ClipBridge which side your Mac sits on.</span></button></li>
       </ol>
     </div>
-    <div class="plate"><img src="b.jpg" alt="Engraving of two laptops joined by one looping cable, with a pointer jumping from one screen to the other" loading="lazy" width="1800" height="1005"></div>
   </div>
 </section>
 
@@ -340,6 +351,13 @@ document.querySelectorAll('.rise').forEach(el=>rise.observe(el));
 const stage=document.querySelector('.stage');
 const clips=new IntersectionObserver(es=>es.forEach(e=>{if(calm)return;e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()}));
 document.querySelectorAll('video.clip').forEach(v=>{if(calm){v.removeAttribute('autoplay');v.pause()}clips.observe(v)});
+// The three steps take turns. Pointing at one or clicking it holds it.
+const steps=document.querySelector('.steps'),tabs=[...steps.querySelectorAll('button')],shots=[...steps.querySelectorAll('.frame img')];
+let step=0,turn=null,seen=false;
+function show(i){step=i;tabs.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));shots.forEach((im,n)=>im.classList.toggle('on',n===i))}
+function run(){clearInterval(turn);steps.classList.toggle('held',calm);if(!calm&&seen)turn=setInterval(()=>show((step+1)%tabs.length),4600)}
+tabs.forEach((b,i)=>{b.addEventListener('click',()=>{show(i);run()});b.addEventListener('pointerenter',()=>{show(i);clearInterval(turn);steps.classList.add('held')});b.addEventListener('pointerleave',()=>{show(i);run()})});
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)show(step);run()},{threshold:.35}).observe(steps);
 const tag=document.getElementById('tagline');
 tag.innerHTML=tag.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
 const words=[...tag.children];let queued=false;
