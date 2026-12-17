@@ -26,6 +26,10 @@ use windows_sys::{
                 DROPEFFECT_COPY, DROPEFFECT_NONE, OleDuplicateData, OleInitialize,
                 RegisterDragDrop, ReleaseStgMedium,
             },
+            Registry::{
+                HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW,
+                RegSetKeyValueW,
+            },
             StationsAndDesktops::*,
             SystemInformation::GetTickCount64,
             Threading::{
@@ -980,6 +984,42 @@ unsafe extern "system" fn drop_drop(
     }
 }
 
+/// Windows starts everything listed under this key when the user signs in.
+const RUN_KEY: *const u16 = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+
+fn starts_at_login() -> bool {
+    unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            RUN_KEY,
+            w!("ClipBridge"),
+            RRF_RT_REG_SZ,
+            null_mut(),
+            null_mut(),
+            null_mut(),
+        ) == ERROR_SUCCESS
+    }
+}
+
+fn set_login(on: bool) {
+    unsafe {
+        if !on {
+            RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, w!("ClipBridge"));
+        } else if let Ok(exe) = std::env::current_exe() {
+            // Quoted, because the path may hold spaces.
+            let command = wide(&format!("\"{}\"", exe.display()));
+            RegSetKeyValueW(
+                HKEY_CURRENT_USER,
+                RUN_KEY,
+                w!("ClipBridge"),
+                REG_SZ,
+                command.as_ptr().cast(),
+                (command.len() * 2) as u32,
+            );
+        }
+    }
+}
+
 /// The file only exists when the Mac stands on the left.
 fn side_file() -> PathBuf {
     directory().join("mac-on-left")
@@ -1070,6 +1110,12 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
                     MF_UNCHECKED
                 };
                 AppendMenuW(menu, MF_STRING | sharing, 5, w!("Share what I copy"));
+                let login = if starts_at_login() {
+                    MF_CHECKED
+                } else {
+                    MF_UNCHECKED
+                };
+                AppendMenuW(menu, MF_STRING | login, 6, w!("Start at login"));
                 AppendMenuW(menu, MF_SEPARATOR, 0, null());
                 AppendMenuW(menu, MF_STRING, 1, w!("Quit ClipBridge"));
                 SetForegroundWindow(hwnd);
@@ -1091,6 +1137,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
                     5 => {
                         SHARING.fetch_xor(true, Relaxed);
                     }
+                    6 => set_login(!starts_at_login()),
                     2 | 3 => {
                         MAC_ON_RIGHT.store(choice == 3, Relaxed);
                         // If this fails, the choice still holds until ClipBridge is closed.
