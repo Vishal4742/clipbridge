@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+ <key>CFBundleName</key><string>ClipBridge</string>
+ <key>CFBundleIdentifier</key><string>local.clipbridge.mac</string>
+ <key>CFBundleExecutable</key><string>ClipBridge</string>
+ <key>CFBundleIconFile</key><string>ClipBridge</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+ <key>CFBundleVersion</key><string>7</string>
+ <key>CFBundleShortVersionString</key><string>0.5.1</string>
+ <key>LSMinimumSystemVersion</key><string>15.4</string>
+ <key>LSMultipleInstancesProhibited</key><true/>
+ <key>NSLocalNetworkUsageDescription</key><string>Connect to your paired Windows computer over the Thunderbolt cable.</string>
+ <key>NSPasteboardUsageDescription</key><string>Copy selected text and restore your local clipboard when you use a bridge shortcut.</string>
+</dict>
+</plist>
